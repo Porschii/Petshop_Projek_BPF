@@ -38,6 +38,83 @@
                 🛒
             </a>
 
+
+            @php
+                $jumlahNotifikasi = Auth::user()->unreadNotifications()->count();
+
+                $notifikasiTerbaru = Auth::user()->notifications()->latest()->take(5)->get();
+            @endphp
+
+            <details class="notifikasi-dropdown">
+                <summary class="navbar-icon notifikasi-trigger" title="Notifikasi">
+                    🔔
+
+                    @if ($jumlahNotifikasi > 0)
+                        <span class="notifikasi-badge">
+                            {{ $jumlahNotifikasi > 99 ? '99+' : $jumlahNotifikasi }}
+                        </span>
+                    @endif
+                </summary>
+
+                <div class="notifikasi-panel">
+                    <div class="notifikasi-panel-header">
+                        <h3>Notifikasi</h3>
+                        <span>{{ $jumlahNotifikasi }} belum dibaca</span>
+                    </div>
+
+                    <div class="notifikasi-panel-list">
+                        @forelse($notifikasiTerbaru as $notification)
+                            <div class="notifikasi-preview {{ $notification->read_at ? 'dibaca' : 'belum-dibaca' }}">
+
+                                <div class="notifikasi-preview-icon">🔔</div>
+
+                                <div class="notifikasi-preview-content">
+                                    <h4>
+                                        {{ $notification->data['judul'] ?? 'Notifikasi Petshop' }}
+                                    </h4>
+
+                                    <p>
+                                        {{ $notification->data['pesan'] ?? '' }}
+                                    </p>
+
+                                    <small>
+                                        {{ $notification->created_at->diffForHumans() }}
+                                    </small>
+                                </div>
+
+                                <div>
+                                    @if (!$notification->read_at)
+                                        <form action="{{ route('customer.notifikasi.baca', $notification->id) }}"
+                                            method="POST">
+                                            @csrf
+                                            <button type="submit" class="notifikasi-lihat">
+                                                Lihat
+                                            </button>
+                                        </form>
+                                    @else
+                                        <a href="{{ $notification->data['url'] ?? route('customer.notifikasi.index') }}"
+                                            class="notifikasi-lihat">
+                                            Lihat
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        @empty
+                            <div class="notifikasi-empty">
+                                <span>🔔</span>
+                                <p>Belum ada notifikasi.</p>
+                            </div>
+                        @endforelse
+                    </div>
+
+                    <a href="{{ route('customer.notifikasi.index') }}" class="notifikasi-semua">
+                        Lihat Semua Notifikasi
+                    </a>
+                </div>
+            </details>
+
+
+
             <div class="navbar-account">
                 <button type="button" class="account-button">
                     <span class="account-avatar">👤</span>

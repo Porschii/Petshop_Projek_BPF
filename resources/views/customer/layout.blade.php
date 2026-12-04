@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ asset('customer/css/riwayat-pesanan.css') }}">
     <link rel="stylesheet" href="{{ asset('customer/css/detail-pesanan.css') }}">
     <link rel="stylesheet" href="{{ asset('customer/css/alamat.css') }}">
+    <link rel="stylesheet" href="{{ asset('customer/css/notifikasi.css') }}">   
 
     @stack('styles')
 </head>

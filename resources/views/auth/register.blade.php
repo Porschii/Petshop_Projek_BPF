@@ -1,164 +1,126 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#fff7ed">
     <title>Registrasi | Petshop</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #f5f3eb;
-            padding: 20px;
-        }
-
-        .wadah {
-            width: 100%;
-            max-width: 440px;
-            background: white;
-            padding: 35px;
-            border-radius: 18px;
-            box-shadow: 0 8px 30px rgba(0,0,0,.07);
-        }
-
-        h2 {
-            color: #50634b;
-            text-align: center;
-            margin-bottom: 10px;
-        }
-
-        .deskripsi {
-            color: #888;
-            text-align: center;
-            margin-bottom: 25px;
-            font-size: 14px;
-        }
-
-        .grup {
-            margin-bottom: 16px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 14px;
-            color: #444;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 9px;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: #8da582;
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            background: #718767;
-            border: none;
-            border-radius: 9px;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .pesan-error {
-            color: #d33;
-            font-size: 13px;
-            margin-top: 5px;
-        }
-
-        .error-umum {
-            background: #fff0f0;
-            color: #c33;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            font-size: 13px;
-        }
-
-        .tautan {
-            text-align: center;
-            margin-top: 20px;
-            color: #777;
-            font-size: 14px;
-        }
-
-        a {
-            color: #607b55;
-            text-decoration: none;
-            font-weight: bold;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('auth.css') }}">
 </head>
-<body>
+<body class="auth-page auth-register">
 
-<div class="wadah">
+<div class="auth-shell">
 
-    <h2>Buat Akun Petshop</h2>
-    <p class="deskripsi">Daftar untuk mulai berbelanja kebutuhan anabul.</p>
-
-    @if ($errors->any())
-        <div class="error-umum">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
-        </div>
-    @endif
-
-    <form action="{{ route('register.process') }}" method="POST">
-        @csrf
-
-        <div class="grup">
-            <label>Nama Lengkap</label>
-            <input type="text" name="name"
-                value="{{ old('name') }}"
-                placeholder="Masukkan nama lengkap" required>
+    <section class="auth-visual" aria-label="Petshop">
+        <div class="auth-brand">
+            <span class="auth-brand-mark">🐾</span>
+            <span>Petshop</span>
         </div>
 
-        <div class="grup">
-            <label>Email</label>
-            <input type="email" name="email"
-                value="{{ old('email') }}"
-                placeholder="Masukkan email" required>
+        <div class="auth-visual-copy">
+            <p class="eyebrow">A happy place for happy pets</p>
+            <h1>Mulai perjalanan bahagia bersama anabul.</h1>
+            <p>Buat akun dan dapatkan pengalaman lebih mudah untuk memenuhi kebutuhan hewan kesayanganmu.</p>
         </div>
 
-        <div class="grup">
-            <label>Password</label>
-            <input type="password" name="password"
-                placeholder="Minimal 8 karakter" required>
+        <div class="auth-visual-note">
+            Dibuat dengan cinta untuk setiap anabul ♥
         </div>
+    </section>
 
-        <div class="grup">
-            <label>Konfirmasi Password</label>
-            <input type="password" name="password_confirmation"
-                placeholder="Ulangi password" required>
+    <main class="auth-panel">
+        <div class="auth-form-wrap">
+
+            <header class="auth-heading">
+                <span class="auth-paw">🐾</span>
+                <h2>Buat Akun Petshop</h2>
+                <p>Daftar sekarang dan mulai berbelanja kebutuhan anabul.</p>
+            </header>
+
+            @if ($errors->any())
+                <div class="auth-alert" role="alert">
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
+                </div>
+            @endif
+
+            <form action="{{ route('register.process') }}" method="POST">
+                @csrf
+
+                <div class="auth-field">
+                    <label for="name">Nama Lengkap</label>
+                    <input
+                        id="name"
+                        type="text"
+                        name="name"
+                        value="{{ old('name') }}"
+                        placeholder="Masukkan nama lengkap"
+                        autocomplete="name"
+                        required
+                        class="{{ $errors->has('name') ? 'is-invalid' : '' }}"
+                    >
+                    @error('name')
+                        <p class="auth-field-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="auth-field">
+                    <label for="email">Email</label>
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        placeholder="Masukkan email"
+                        autocomplete="email"
+                        required
+                        class="{{ $errors->has('email') ? 'is-invalid' : '' }}"
+                    >
+                    @error('email')
+                        <p class="auth-field-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="auth-field">
+                    <label for="password">Password</label>
+                    <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        placeholder="Minimal 8 karakter"
+                        autocomplete="new-password"
+                        required
+                    >
+                    @error('password')
+                        <p class="auth-field-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="auth-field">
+                    <label for="password_confirmation">Konfirmasi Password</label>
+                    <input
+                        id="password_confirmation"
+                        type="password"
+                        name="password_confirmation"
+                        placeholder="Ulangi password"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Daftar Sekarang
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Sudah memiliki akun?
+                <a href="{{ route('login') }}">Login</a>
+            </p>
+
         </div>
-
-        <button type="submit">Daftar Sekarang</button>
-    </form>
-
-    <div class="tautan">
-        Sudah memiliki akun?
-        <a href="{{ route('login') }}">Login</a>
-    </div>
+    </main>
 
 </div>
 
