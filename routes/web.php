@@ -16,22 +16,30 @@ use App\Http\Controllers\Customer\HomeController;
 use App\Http\Controllers\Customer\NotificationController;
 use App\Http\Controllers\Customer\OrderController as CustomerOrderController;
 use App\Http\Controllers\Customer\PaymentController;
+use App\Http\Controllers\Customer\PetshopAddressController;
 use App\Http\Controllers\Customer\ProductCatalogController;
 use App\Http\Controllers\Customer\ProductDetailController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // Halaman utama
+// Halaman utama website
 Route::get('/', function () {
-    if (! Auth::check()) {
-        return redirect()->route('login');
-    }
 
-    if (Auth::user()->role === 'admin') {
-        return redirect()->route('admin.dashboard');
+    if (Auth::check()) {
+
+        if (Auth::user()->role === 'admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if (Auth::user()->role === 'customer') {
+            return redirect()->route('customer.beranda');
+        }
+
     }
 
     return redirect()->route('customer.beranda');
+
 })->name('home');
 
 // Login dan Registrasi
@@ -50,6 +58,28 @@ Route::middleware('guest')->group(function () {
         ->name('register.process');
 
 });
+
+// ==========================================
+// HALAMAN PUBLIK (GUEST DAN CUSTOMER)
+// ==========================================
+
+Route::get('/beranda', [HomeController::class, 'index'])
+    ->name('customer.beranda');
+
+Route::get('/produk', [ProductCatalogController::class, 'index'])
+    ->name('customer.produk.index');
+
+Route::get('/produk/{product}', [ProductDetailController::class, 'show'])
+    ->name('customer.produk.show');
+
+// Tentang Kami
+Route::get('/tentang-kami', function () {
+    return view('customer.tentang');
+})->name('customer.tentang');
+
+// Alamat Petshop
+Route::get('/alamat-petshop', [PetshopAddressController::class, 'index'])
+    ->name('customer.alamat-petshop');
 
 // Halaman yang membutuhkan autentikasi
 Route::middleware('auth')->group(function () {
@@ -157,15 +187,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/notifikasi/{id}/baca', [NotificationController::class, 'markAsRead'])
             ->name('customer.notifikasi.baca');
 
-        Route::get('/beranda', [HomeController::class, 'index'])
-            ->name('customer.beranda');
-
-        Route::get('/produk', [ProductCatalogController::class, 'index'])
-            ->name('customer.produk.index');
-
-        Route::get('/produk/{product}', [ProductDetailController::class, 'show'])
-            ->name('customer.produk.show');
-
         // Keranjang Belanja
         Route::get('/keranjang', [CartController::class, 'index'])
             ->name('customer.keranjang.index');
@@ -229,9 +250,8 @@ Route::middleware('auth')->group(function () {
         ])->name('customer.pembayaran.upload');
 
         // Halaman tentang kami
-        Route::get('/tentang-kami', function () {
-            return view('customer.tentang');
-        })->name('customer.tentang');
+
+        // Halaman alamat petshop
 
     });
 

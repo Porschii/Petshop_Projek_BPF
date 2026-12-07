@@ -23,10 +23,11 @@
             <a href="{{ route('customer.alamat.index') }}">Alamat Pengiriman</a>
         </div>
 
-        <div class="footer-contact">
-            <h3>Petshop</h3>
-            <p>Teman terbaik untuk hewan kesayanganmu.</p>
-        </div>
+        <div class="footer-contact footer-links">
+        <h3>Petshop</h3>
+        <a href="{{ route('customer.alamat-petshop') }}">Alamat Petshop</a>
+        <p>Teman terbaik untuk hewan kesayanganmu.</p>
+    </div>
 
     </div>
 
