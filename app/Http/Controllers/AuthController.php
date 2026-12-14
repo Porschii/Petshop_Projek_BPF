@@ -51,6 +51,10 @@ class AuthController extends Controller
             return redirect()->route('owner.dashboard');
         }
 
+        if ($role === 'courier') {
+            return redirect()->route('courier.pesanan.index');
+        }
+
         if ($role === 'customer') {
             return redirect()->route('customer.beranda');
         }

@@ -1,9 +1,9 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Payment extends Model
 {
@@ -25,15 +25,20 @@ class Payment extends Model
     protected function casts(): array
     {
         return [
-            'amount' => 'integer',
-            'paid_at' => 'datetime',
+            'amount'     => 'integer',
+            'paid_at'    => 'datetime',
             'expires_at' => 'datetime',
-            'metadata' => 'array',
+            'metadata'   => 'array',
         ];
     }
 
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
+    }
+    // Ulasan yang berasal dari pesanan ini
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
     }
 }

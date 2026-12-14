@@ -1,13 +1,12 @@
 <?php
-
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
-use App\Models\Product;
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\ProductBatch;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class ProductCatalogController extends Controller
 {
@@ -20,15 +19,17 @@ class ProductCatalogController extends Controller
 
         // Mengambil produk dan menghitung stok yang masih layak jual
         $produk = Product::query()
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
             ->addSelect([
                 'stok_layak' => ProductBatch::selectRaw(
                     'COALESCE(SUM(stock_quantity), 0)'
                 )
-                ->whereColumn('product_id', 'products.id')
-                ->where(function ($query) use ($hariIni) {
-                    $query->whereNull('expired_at')
-                        ->orWhereDate('expired_at', '>=', $hariIni);
-                })
+                    ->whereColumn('product_id', 'products.id')
+                    ->where(function ($query) use ($hariIni) {
+                        $query->whereNull('expired_at')
+                            ->orWhereDate('expired_at', '>=', $hariIni);
+                    }),
             ])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->where('name', 'like', '%' . $request->search . '%');

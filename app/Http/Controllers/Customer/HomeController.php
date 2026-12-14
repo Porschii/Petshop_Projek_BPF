@@ -1,12 +1,9 @@
 <?php
-
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\ProductBatch;
-use Carbon\Carbon;
 
 class HomeController extends Controller
 {
@@ -22,8 +19,9 @@ class HomeController extends Controller
 
         // Mengambil produk pilihan dari database
         $products = Product::with('category')
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
             ->whereIn('id', $produkPilihan)
-            ->whereHas('category')
             ->orderByRaw(
                 'FIELD(id, ' . implode(',', $produkPilihan) . ')'
             )

@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
@@ -11,19 +10,31 @@ class ProductDetailController extends Controller
 {
     public function show(Product $product)
     {
-        $hariIni = Carbon::today();
-
-        // Menghitung stok dari persediaan yang belum kedaluwarsa
-        $stokLayak = ProductBatch::where('product_id', $product->id)
-            ->where(function ($query) use ($hariIni) {
+        // Hitung stok layak jual (belum kedaluwarsa)
+        $stokLayak = (int) ProductBatch::where(
+            'product_id',
+            $product->id
+        )
+            ->where(function ($query) {
                 $query->whereNull('expired_at')
-                    ->orWhereDate('expired_at', '>=', $hariIni);
+                    ->orWhereDate('expired_at', '>', Carbon::today());
             })
             ->sum('stock_quantity');
 
+        // Muat jumlah dan rata-rata ulasan
+        $product->loadCount('reviews')
+            ->loadAvg('reviews', 'rating');
+
+        // Ambil ulasan terbaru beserta nama pelanggan
+        $reviews = $product->reviews()
+            ->with('user')
+            ->latest()
+            ->paginate(5);
+
         return view('customer.produk.show', compact(
             'product',
-            'stokLayak'
+            'stokLayak',
+            'reviews'
         ));
     }
 }

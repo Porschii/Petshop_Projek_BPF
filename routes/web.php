@@ -19,28 +19,74 @@ use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\Customer\PetshopAddressController;
 use App\Http\Controllers\Customer\ProductCatalogController;
 use App\Http\Controllers\Customer\ProductDetailController;
+use App\Http\Controllers\Customer\ReviewController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Courier\OrderController as CourierOrderController;
+use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
+use App\Http\Controllers\Owner\StaffController;
+use App\Http\Controllers\Owner\CustomerController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama
+
+
 // Halaman utama website
 Route::get('/', function () {
-
     if (Auth::check()) {
+        $role = Auth::user()->role;
 
-        if (Auth::user()->role === 'admin') {
+        if ($role === 'admin') {
             return redirect()->route('admin.dashboard');
         }
 
-        if (Auth::user()->role === 'customer') {
-            return redirect()->route('customer.beranda');
+        if ($role === 'owner') {
+            return redirect()->route('owner.dashboard');
         }
 
+        if ($role === 'courier') {
+            return redirect()->route('courier.pesanan.index');
+        }
+
+        if ($role === 'customer') {
+            return redirect()->route('customer.beranda');
+        }
     }
 
     return redirect()->route('customer.beranda');
-
 })->name('home');
+
+// Halaman khusus Kurir
+    Route::middleware('role:courier')
+        ->prefix('kurir')
+        ->name('courier.')
+        ->group(function () {
+
+            Route::get('/pesanan', [CourierOrderController::class, 'index'])
+                ->name('pesanan.index');
+
+            Route::patch('/pesanan/{id}/ambil', [CourierOrderController::class, 'pickup'])
+                ->whereNumber('id')
+                ->name('pesanan.pickup');
+        });
+
+// Halaman khusus Owner
+    Route::middleware('role:owner')
+        ->prefix('owner')
+        ->name('owner.')
+        ->group(function () {
+
+            Route::get('/dashboard', [OwnerDashboardController::class, 'index'])
+                ->name('dashboard');
+            
+            Route::get('/laporan/export', [OwnerDashboardController::class, 'exportCsv'])
+                ->name('laporan.export');
+                        
+            Route::resource('staff', StaffController::class)
+                ->except(['show']);
+            
+            Route::get('/customers', [CustomerController::class, 'index'])
+                ->name('customers.index');
+        });
 
 // Login dan Registrasi
 Route::middleware('guest')->group(function () {
@@ -56,7 +102,6 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.process');
-
 });
 
 // ==========================================
@@ -138,6 +183,7 @@ Route::middleware('auth')->group(function () {
             Route::resource('produk', ProductController::class)
                 ->except(['show'])
                 ->parameters(['produk' => 'product']);
+
             // CRUD Manajemen Persediaan Produk
             Route::resource('batch', ProductBatchController::class)
                 ->except(['show']);
@@ -171,6 +217,14 @@ Route::middleware('auth')->group(function () {
                 OrderController::class,
                 'confirmCodPayment',
             ])->whereNumber('id')->name('pesanan.confirmCodPayment');
+
+            // Moderasi Ulasan Pelanggan
+            Route::get('/ulasan', [AdminReviewController::class, 'index'])
+                ->name('ulasan.index');
+
+            Route::delete('/ulasan/{id}', [AdminReviewController::class, 'destroy'])
+                ->whereNumber('id')
+                ->name('ulasan.destroy');
 
         });
 
@@ -232,6 +286,15 @@ Route::middleware('auth')->group(function () {
             'confirmReceived',
         ])->whereNumber('id')->name('customer.pesanan.confirmReceived');
 
+        // Ulasan Produk
+        Route::post('/pesanan/{id}/ulasan', [ReviewController::class, 'store'])
+            ->whereNumber('id')
+            ->name('customer.ulasan.store');
+
+        Route::put('/ulasan/{id}', [ReviewController::class, 'update'])
+            ->whereNumber('id')
+            ->name('customer.ulasan.update');
+
         // Pembayaran
         Route::get('/pesanan/{order}/pembayaran', [
             PaymentController::class,
@@ -249,9 +312,6 @@ Route::middleware('auth')->group(function () {
             'uploadProof',
         ])->name('customer.pembayaran.upload');
 
-        // Halaman tentang kami
-
-        // Halaman alamat petshop
 
     });
 
