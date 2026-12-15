@@ -1,0 +1,28 @@
+PETSHOP - REDESIGN BERANDA CUSTOMER
+
+Perubahan:
+1. Menambahkan HomeController untuk mengambil kategori dan produk terbaru dari database.
+2. Route /beranda sekarang menggunakan HomeController.
+3. Menambahkan layout, navbar, footer, flash message, dan product card reusable.
+4. Mendesain ulang beranda Customer dengan tema orange, cream, dan cokelat.
+5. Stok yang ditampilkan dihitung dari product_batches yang belum kedaluwarsa.
+6. Tombol tambah ke keranjang memakai route dan validasi CartController yang sudah ada.
+
+File utama:
+- app/Http/Controllers/Customer/HomeController.php
+- routes/web.php
+- resources/views/customer/layout.blade.php
+- resources/views/customer/beranda.blade.php
+- resources/views/customer/komponen/*.blade.php
+- public/customer/css/customer.css
+- public/customer/css/beranda.css
+
+Sesudah menyalin proyek:
+- Pastikan .env lokal tetap digunakan dan jangan membagikannya.
+- Jalankan composer install jika folder vendor belum ada.
+- Jalankan php artisan key:generate hanya jika APP_KEY belum ada.
+- Pastikan konfigurasi database di .env benar.
+- Jalankan php artisan storage:link jika foto produk menggunakan storage/app/public.
+- Jalankan php artisan serve.
+
+Tidak ada migration baru dan tidak perlu menjalankan migrate:fresh.

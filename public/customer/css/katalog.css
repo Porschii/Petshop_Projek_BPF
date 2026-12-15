@@ -1,3 +1,4 @@
+
 /* =========================================
    KATALOG PRODUK - MODERN PETSHOP
 ========================================= */
@@ -664,31 +665,5 @@
         border-radius: 10px;
         font-size: 12px;
     }
-
 }
 
-/* ==============================
-   RATING PRODUK
-============================== */
-
-.card-rating {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    margin: 8px 0;
-    font-size: 13px;
-    color: #6b5140;
-}
-
-.card-rating-star {
-    color: #f5a623;
-    font-size: 17px;
-}
-
-.card-rating strong {
-    color: #49362c;
-}
-
-.card-rating.is-empty {
-    color: #999;
-}

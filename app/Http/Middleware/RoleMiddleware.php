@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Middleware;
 
 use Closure;
@@ -10,14 +11,14 @@ class RoleMiddleware
     public function handle(
         Request $request,
         Closure $next,
-        string ...$roles
+        string $role
     ): Response {
 
-        if (! $request->user()) {
+        if (!$request->user()) {
             return redirect()->route('login');
         }
 
-        if (! in_array($request->user()->role, $roles, true)) {
+        if ($request->user()->role !== $role) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 

@@ -4,7 +4,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-
 class Order extends Model
 {
     protected $fillable = [
@@ -37,6 +36,12 @@ class Order extends Model
     {
         return $this->belongsTo(User::class, 'courier_id');
     }
+
+    // Relasi pesanan dengan ulasan produk
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
     // Nomor penerima dalam format WhatsApp internasional (62...)
     public function getWhatsappNumberAttribute(): string
     {
@@ -48,10 +53,5 @@ class Order extends Model
             return '62' . $nomor;
         }
         return $nomor;
-    }
-    // Relasi pesanan dengan ulasan produk
-    public function reviews()
-    {
-        return $this->hasMany(Review::class);
     }
 }
